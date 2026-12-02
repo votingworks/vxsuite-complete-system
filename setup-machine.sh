@@ -387,8 +387,9 @@ if [[ "${CHOICE}" == "central-scan" ]]; then
   sudo mount /dev/sda /mnt || true
   if [[ -f "${deskpro_tarball}" ]]; then
     sudo mkdir -p "${deskpro_driver_dir}"/{lib,conf}
-    # The driver writes profiles to prof/ at runtime and fails to connect without it
-    sudo install -d -o root -g plugdev -m 2775 "${deskpro_driver_dir}/prof"
+    # The driver fails to connect without prof/, and may write profiles there, so keep it on writable /var
+    sudo install -d -o root -g plugdev -m 2775 "/var${deskpro_driver_dir}/prof"
+    sudo ln -sfn "/var${deskpro_driver_dir}/prof" "${deskpro_driver_dir}/prof"
     sudo tar -xf "${deskpro_tarball}" -C "${deskpro_driver_dir}/lib" --no-same-owner libinoapi.so libinousb.so
     sudo chmod 0644 "${deskpro_driver_dir}/lib/"*.so
     sudo cp config/deskpro.ini "${deskpro_driver_dir}/conf/config.ini"
