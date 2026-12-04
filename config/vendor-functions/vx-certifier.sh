@@ -68,6 +68,7 @@ for CSR_PATH in "${CERTS_DIRECTORY}"/*csr*.pem; do
         -CAserial "${SERIAL_FILE}"
         -in "${CSR_PATH}"
         -days 36500
+        -sha384
         -out "${CERT_PATH}"
     )
 
