@@ -31,7 +31,7 @@ tpm2_evictcontrol -c primary.ctx 0x81000000
 # We explicitly set the password for the key to the empty string (-p ''). A
 # password isn't necessary for our security model, but if no password is
 # specified at all, OpenSSL errs when using the key.
-tpm2_create -L pcr.policy -u key.pub -r key.priv -C primary.ctx -G ecc -p ''
+tpm2_create -L pcr.policy -u key.pub -r key.priv -C primary.ctx -G ecc384 -p ''
 tpm2_load -u key.pub -r key.priv -C primary.ctx -c key.ctx
 
 # Save the keys
