@@ -43,7 +43,9 @@ sudo sh -c 'cp /var/vx/ui/screen-recordings/*.mp4 "$1"' sh "$DIRECTORY"
 # unmount the USB stick to make sure it's all written to disk
 echo "Saving to USB drive and unmounting..."
 sync
-sudo /vx/code/app-scripts/unmount-usb.sh
+if [[ $MOUNTPOINT == "/media/vx/usb-drive" ]]; then
+    sudo /vx/code/app-scripts/unmount-usb.sh
+fi
 
 echo "All done. You may remove the USB drive."
 echo "Type Enter to continue."
