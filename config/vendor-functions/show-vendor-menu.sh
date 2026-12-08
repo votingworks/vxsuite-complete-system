@@ -47,13 +47,13 @@ while true; do
     echo -e "Machine State: \e[32m${VX_MACHINE_STATE:-Not Set}\e[0m"
   fi
   # TODO: do we want to try to also display secure boot status? 
-  if [[ $(lsblk | grep "vroot") ]]; then
+  if lsblk | grep "vroot" > /dev/null; then
     echo -e "Lockdown State: \e[32mLocked Down\e[0m"
   else
     echo -e "Lockdown State: \e[31mNot Locked Down\e[0m"
   fi
 
-  if [[ $(mokutil --sb-state | grep "enabled") ]]; then
+  if mokutil --sb-state | grep "enabled" > /dev/null; then
     echo -e "Secure Boot State: \e[32mEnabled\e[0m"
   else
     echo -e "Secure Boot State: \e[31mDisabled\e[0m"
@@ -164,7 +164,7 @@ while true; do
   if ! [[ "$CHOICE_INDEX" =~ ^[0-9]{1,2}$ ]]; then
     CHOICE="invalid"
   # Add a range check to be thorough
-  elif (( $CHOICE_INDEX >= ${#CHOICES[@]} )); then
+  elif (( CHOICE_INDEX >= ${#CHOICES[@]} )); then
     CHOICE="invalid"
   else
     CHOICE=${CHOICES[$CHOICE_INDEX]}

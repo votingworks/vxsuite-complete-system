@@ -11,8 +11,8 @@ if ! [[ $# -eq 1 ]]; then
     usage
 fi
 
-USB_DRIVE_DEVICE_REGEX=^/dev/sd[a-z][0-9]$
-LOOP_DEVICE_REGEX=^/dev/loop[0-9]p[0-9]$
+USB_DRIVE_DEVICE_REGEX='^/dev/sd[a-z][0-9]$'
+LOOP_DEVICE_REGEX='^/dev/loop[0-9]p[0-9]$'
 
 if ! [[ $1 =~ $USB_DRIVE_DEVICE_REGEX || $1 =~ $LOOP_DEVICE_REGEX ]]; then
     echo "mount-usb.sh: device \"${1}\" is not a USB drive"

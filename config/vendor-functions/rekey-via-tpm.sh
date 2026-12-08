@@ -22,7 +22,7 @@ function firmware_reboot () {
   #                     = NV + BootSvc + Runtime       = BOOT_TO_FW_UI bit set
 
   if [ -f $os_indications_supported_path ]; then
-    printf "$reboot_to_firmware" > "$os_indications_path"
+    printf '%b' "$reboot_to_firmware" > "$os_indications_path"
   else
     echo "ERROR: Rebooting to firmware via OsIndications is not supported."
     exit 1

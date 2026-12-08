@@ -124,7 +124,8 @@ unmount_usb_drive
 
 if [[ "${IS_QA_IMAGE}" == 1 ]]; then
     read -r -p "Because we're using a QA image, and the production VotingWorks cert has been overwritten by the dev VotingWorks cert, we can auto-certify this machine using the dev VotingWorks private key. You'll be prompted to select a USB drive again. Press enter to continue. "
-    VX_PRIVATE_KEY_PATH="${VXSUITE_ROOT}/libs/auth/certs/dev/vx-private-key.pem" \
+    dev_vx_private_key_path="${VXSUITE_ROOT}/libs/auth/certs/dev/vx-private-key.pem"
+    VX_PRIVATE_KEY_PATH="${dev_vx_private_key_path}" \
         VX_METADATA_ROOT="${VX_METADATA_ROOT}" \
         VXSUITE_ROOT="${VXSUITE_ROOT}" \
         "${VX_FUNCTIONS_ROOT}/vx-certifier.sh"

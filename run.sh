@@ -18,7 +18,7 @@ vxsuite_dir="${local_user_home_dir}/code/vxsuite"
 
 ALL_APPS=()
 
-for app in ${vxsuite_dir}/apps/*; do
+for app in "${vxsuite_dir}"/apps/*; do
   if [ -d "${app}" ]; then
     ALL_APPS+=("$(basename "${app}")")
   fi
@@ -37,7 +37,7 @@ if [ $# = 0 ]; then
 fi
 
 APP="$1"
-if [[ " ${ALL_APPS[@]} " =~ " ${APP} " ]]; then
+if [[ " ${ALL_APPS[*]} " == *" ${APP} "* ]]; then
   if [ ! -d "${vxsuite_dir}/build/${APP}" ]; then
     echo "⁉️ ${APP} is not yet built, building…"
     pushd "${build_system_dir}"
