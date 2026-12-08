@@ -8,4 +8,4 @@ set -euo pipefail
 : "${VXSUITE_ROOT:="${VX_METADATA_ROOT}/vxsuite"}"
 
 "${VXSUITE_ROOT}/libs/auth/src/intermediate-scripts/compute-system-hash"
-read -p "Press enter once you have recorded the system hash. "
+read -r -p "Press enter once you have recorded the system hash. "

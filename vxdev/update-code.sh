@@ -34,7 +34,7 @@ echo "3. Custom Branches"
 CHOICES+=('custom')
 
 echo
-read -p "Select Option: " CHOICE_INDEX
+read -r -p "Select Option: " CHOICE_INDEX
 
 if [ "${CHOICE_INDEX}" -ge "${#CHOICES[@]}" ] || [ "${CHOICE_INDEX}" -lt 1 ]
 then
@@ -74,14 +74,14 @@ elif [[ $BRANCH == 'stable' ]]; then
 elif [[ $BRANCH == 'custom' ]]; then
 	for repo in vxsuite vxsuite-complete-system kiosk-browser
 	do
-	  read -p "Enter the ${repo} branch name: " BRANCH_NAME
+	  read -r -p "Enter the ${repo} branch name: " BRANCH_NAME
 	  pushd ${code_dir}/${repo}
 	  sudo git clean -dfx
 	  git checkout main
 	  git pull
 	  while [ !`git branch -r --list origin/$BRANCH_NAME` ]
 	  do
-	    read -p "Invalid Branch Name. Try again: " BRANCH_NAME
+	    read -r -p "Invalid Branch Name. Try again: " BRANCH_NAME
 	  done
 	  git checkout $BRANCH_NAME
 	  popd
@@ -89,14 +89,14 @@ elif [[ $BRANCH == 'custom' ]]; then
 fi
 
 echo
-read -p "Enable HWTA? [y/n]: " ENABLE_HWTA
+read -r -p "Enable HWTA? [y/n]: " ENABLE_HWTA
 
 if [[ "${ENABLE_HWTA}" == 'y' || "${ENABLE_HWTA}" == 'Y' ]]; then
   sudo /vx/scripts/set-hwta-env.sh yes
   sudo /vx/scripts/set-dev-dock-env.sh no
 else
   sudo /vx/scripts/set-hwta-env.sh no
-  read -p "Enable Dev Dock? [y/n]: " ENABLE_DEV_DOCK
+  read -r -p "Enable Dev Dock? [y/n]: " ENABLE_DEV_DOCK
   if [[ "${ENABLE_DEV_DOCK}" == 'y' || "${ENABLE_DEV_DOCK}" == 'Y' ]]; then
     sudo /vx/scripts/set-dev-dock-env.sh yes
   else

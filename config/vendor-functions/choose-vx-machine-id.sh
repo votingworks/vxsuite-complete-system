@@ -14,9 +14,9 @@ if [[ "${VX_MACHINE_ID}" != "0000" ]]; then
     echo "Current Machine ID: ${VX_MACHINE_ID}"
 fi
 while true; do
-  read -p "Enter Machine ID (e.g. AB-01-001): " MACHINE_ID
+  read -r -p "Enter Machine ID (e.g. AB-01-001): " MACHINE_ID
   if [[ "${MACHINE_ID}" =~ ^[A-Z]{2,}-[0-9]{2,}-[0-9]{3,}$ ]]; then
-    read -p "Confirm that Machine ID should be set to: ${MACHINE_ID} (y/n) " CONFIRM
+    read -r -p "Confirm that Machine ID should be set to: ${MACHINE_ID} (y/n) " CONFIRM
     if [[ "${CONFIRM}" = "y" ]]; then
       mkdir -p "${VX_CONFIG_ROOT}"
       echo "${MACHINE_ID}" > "${VX_CONFIG_ROOT}/machine-id"

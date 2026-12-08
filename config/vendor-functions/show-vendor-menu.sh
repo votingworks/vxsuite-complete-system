@@ -22,14 +22,14 @@ if [[ -f "${VX_CONFIG_ROOT}/app-flags/REBOOT_TO_VENDOR_MENU" ]]; then
 fi
 
 prompt-to-restart() {
-  read -s -e -n 1 -p "Success! You must reboot for this change to take effect. Reboot now? (y/n) "
+  read -r -s -e -n 1 -p "Success! You must reboot for this change to take effect. Reboot now? (y/n) "
   if [[ ${REPLY} = "" || ${REPLY} = Y || ${REPLY} = y ]]; then
     sudo /usr/sbin/reboot
   fi
 }
 
 prompt-force-restart() {
-  read -s -e -n 1 -p "Success! You must reboot for this change to take effect. Press any key to reboot. "
+  read -r -s -e -n 1 -p "Success! You must reboot for this change to take effect. Press any key to reboot. "
   sudo /usr/sbin/reboot
 }
 
@@ -158,7 +158,7 @@ while true; do
 
   echo "0. Reboot"
   echo
-  read -p "Select menu item: " CHOICE_INDEX
+  read -r -p "Select menu item: " CHOICE_INDEX
 
   # Protect from malicious input, only accept 0-99 as input
   if ! [[ "$CHOICE_INDEX" =~ ^[0-9]{1,2}$ ]]; then
@@ -218,7 +218,7 @@ while true; do
 
     generate-key)
       sudo "${VX_FUNCTIONS_ROOT}/generate-key.sh"
-      read -s -n 1
+      read -r -s -n 1
       echo
       echo "Generating a new machine private key necessitates recreating the machine cert"
       sudo "${VX_FUNCTIONS_ROOT}/create-machine-cert.sh"
@@ -235,7 +235,7 @@ while true; do
 
     show-key)
       "${VX_FUNCTIONS_ROOT}/show-key.sh"
-      read -s -n 1
+      read -r -s -n 1
     ;;
 
     recreate-machine-cert)
@@ -260,7 +260,7 @@ while true; do
       if "${VX_FUNCTIONS_ROOT}/choose-vx-machine-state.sh"; then
         prompt-force-restart
       else
-        read -s -n 1
+        read -r -s -n 1
       fi
     ;;
 
@@ -278,7 +278,7 @@ while true; do
 
     lockdown)
       sudo "${VX_FUNCTIONS_ROOT}/lockdown.sh"
-      read -s -n 1
+      read -r -s -n 1
     ;;
 
     show-system-hash)
@@ -287,24 +287,24 @@ while true; do
     
     setup-boot-entry)
       sudo "${VX_FUNCTIONS_ROOT}/setup-boot-entry.sh"
-      read -s -n 1
+      read -r -s -n 1
     ;;
 
     start-recording)
       sudo "${VX_FUNCTIONS_ROOT}/start-screen-recording.sh"
-      read -s -n 1
+      read -r -s -n 1
     ;;
 
     copy-recordings)
       sudo "${VX_FUNCTIONS_ROOT}/copy-recordings.sh"
-      read -s -n 1
+      read -r -s -n 1
     ;;
 
     console-session)
       if [[ $( cat "${VX_CONFIG_ROOT}/is-qa-image" 2>/dev/null || echo "0") = "1" ]]; then
         sh -c "/bin/bash"
       else
-        read -s -n 1
+        read -r -s -n 1
       fi
     ;;
     
@@ -314,7 +314,7 @@ while true; do
 
     *)
       echo -e "\e[31mUnknown menu item: ${CHOICE_INDEX}\e[0m" >&2
-      read -s -n 1
+      read -r -s -n 1
     ;;
 
   esac

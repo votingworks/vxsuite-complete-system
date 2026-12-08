@@ -52,7 +52,7 @@ fi
 if [[ "${VX_MACHINE_TYPE}" = "admin" || "${VX_MACHINE_TYPE}" = "central-scan" ]]; then
     echo
     echo -e "\e[1mStep 7: Network Configuration\e[0m"
-    read -p "Should local networking be enabled? (y/n) " NETWORK_ENABLED
+    read -r -p "Should local networking be enabled? (y/n) " NETWORK_ENABLED
     if [[ "${NETWORK_ENABLED}" = "y" ]]; then
       sudo ${VX_FUNCTIONS_ROOT}/manage-local-ethernet.sh enable
     else
@@ -66,5 +66,5 @@ fi
 
 echo
 echo -e "\e[1mBasic Configuration Complete\e[0m"
-read -p "You must reboot for these changes to take effect. Reboot now? (y/n) " CONFIRM
+read -r -p "You must reboot for these changes to take effect. Reboot now? (y/n) " CONFIRM
 [[ "${CONFIRM}" = "y" ]] && sudo /usr/sbin/reboot
