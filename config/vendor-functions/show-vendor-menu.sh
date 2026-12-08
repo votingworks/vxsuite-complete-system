@@ -34,6 +34,7 @@ prompt-force-restart() {
 }
 
 while true; do
+  # shellcheck source=../read-vx-machine-config.sh
   source "${VX_FUNCTIONS_ROOT}/../read-vx-machine-config.sh"
   clear
 

@@ -14,6 +14,7 @@ sudo -n /vx/code/config/vendor-functions/rotate-logs.sh || true
 
 # configuration information
 CONFIG=${VX_CONFIG_ROOT:-./config}
+# shellcheck source=../config/read-vx-machine-config.sh
 source "${CONFIG}/read-vx-machine-config.sh"
 
 : "${VX_MACHINE_TYPE:=""}"

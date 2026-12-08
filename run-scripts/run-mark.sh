@@ -8,6 +8,7 @@ cd "$(dirname "$0")"
 
 # configuration information
 CONFIG=${VX_CONFIG_ROOT:-./config}
+# shellcheck source=../config/read-vx-machine-config.sh
 source "${CONFIG}/read-vx-machine-config.sh"
 
 export NODE_ENV=production

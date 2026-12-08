@@ -1,3 +1,4 @@
+# shellcheck shell=bash disable=SC2155
 # This file only makes sense as a `source` target, so it isn't executable.
 
 : "${VX_CONFIG_ROOT:="/vx/config"}"
