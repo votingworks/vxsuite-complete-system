@@ -5,22 +5,32 @@ set -euo pipefail
 echo "Let's copy the logs to a USB stick."
 
 # check for USB stick
-DEVICES=$( readlink -f $( ls /dev/disk/by-id/usb*part* 2>/dev/null || echo "") 2>/dev/null || echo "")
+shopt -s nullglob
+USB_PARTITIONS=(/dev/disk/by-id/usb*part*)
+shopt -u nullglob
 
 # If no devices
-if [ -z "$DEVICES" ]
+if [ ${#USB_PARTITIONS[@]} -eq 0 ]
 then
     echo "No USB drives plugged in."
     exit 0
 fi
 
+if [ ${#USB_PARTITIONS[@]} -gt 1 ]
+then
+    echo "More than one USB drive partition found. Plug in a single USB drive with a single partition."
+    exit 1
+fi
+
+DEVICE=$( readlink -f "${USB_PARTITIONS[0]}" )
+
 # mount if needed
-MOUNTPOINT=$( lsblk -n "${DEVICES}" | awk '{ print $7 }' )
+MOUNTPOINT=$( lsblk -n "${DEVICE}" | awk '{ print $7 }' )
 if [ -z "$MOUNTPOINT" ]
 then
     echo "USB drive not mounted, mounting now..."
     MOUNTPOINT="/media/vx/usb-drive"
-    sudo /vx/code/app-scripts/mount-usb.sh "$DEVICES"
+    sudo /vx/code/app-scripts/mount-usb.sh "$DEVICE"
 fi
 
 # create a directory

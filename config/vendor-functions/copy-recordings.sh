@@ -5,22 +5,32 @@ set -euo pipefail
 echo "Let's copy the screen recordings to a USB stick."
 
 # check for USB stick
-DEVICES=$( readlink -f $( ls /dev/disk/by-id/usb*part* 2>/dev/null || echo "") 2>/dev/null || echo "")
+shopt -s nullglob
+USB_PARTITIONS=(/dev/disk/by-id/usb*part*)
+shopt -u nullglob
 
 # If no devices
-if [ -z "$DEVICES" ]
+if [ ${#USB_PARTITIONS[@]} -eq 0 ]
 then
     echo "No USB drives plugged in."
     exit 0
 fi
 
+if [ ${#USB_PARTITIONS[@]} -gt 1 ]
+then
+    echo "More than one USB drive partition found. Plug in a single USB drive with a single partition."
+    exit 1
+fi
+
+DEVICE=$( readlink -f "${USB_PARTITIONS[0]}" )
+
 # mount if needed
-MOUNTPOINT=$( lsblk -n "${DEVICES}" | awk '{ print $7 }' )
+MOUNTPOINT=$( lsblk -n "${DEVICE}" | awk '{ print $7 }' )
 if [ -z "$MOUNTPOINT" ]
 then
     echo "USB drive not mounted, mounting now..."
     MOUNTPOINT="/media/vx/usb-drive"
-    sudo /vx/code/app-scripts/mount-usb.sh "$DEVICES"
+    sudo /vx/code/app-scripts/mount-usb.sh "$DEVICE"
 fi
 
 # create a directory
@@ -28,7 +38,7 @@ DIRECTORY="$MOUNTPOINT/screen-recordings"
 mkdir -p "$DIRECTORY"
 
 # copy recordings
-sudo sh -c "cp /var/vx/ui/screen-recordings/*.mp4 $DIRECTORY"
+sudo sh -c 'cp /var/vx/ui/screen-recordings/*.mp4 "$1"' sh "$DIRECTORY"
 
 # unmount the USB stick to make sure it's all written to disk
 echo "Saving to USB drive and unmounting..."
