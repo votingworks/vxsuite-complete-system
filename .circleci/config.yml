@@ -1,16 +1,23 @@
 version: 2.1
 
 jobs:
-  build:
+  shellcheck:
     docker:
       - image: cimg/base:current
     steps:
       - checkout
       - run:
-          name: No-op
-          command: echo "No tests configured yet"
+          name: Install shellcheck
+          command: |
+            curl -fsSLo /tmp/shellcheck.tar.xz https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.linux.x86_64.tar.xz
+            echo '8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198  /tmp/shellcheck.tar.xz' | sha256sum -c -
+            tar -xJf /tmp/shellcheck.tar.xz -C /tmp
+            sudo install /tmp/shellcheck-v0.11.0/shellcheck /usr/local/bin/shellcheck
+      - run:
+          name: Run shellcheck
+          command: make shellcheck
 
 workflows:
   main:
     jobs:
-      - build
+      - shellcheck
