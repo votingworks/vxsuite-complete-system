@@ -24,6 +24,6 @@ MOUNTPOINT=/media/vx/usb-drive
 
 # the mount point will already exist in production but possibly not in development
 if ! [[ -e $MOUNTPOINT ]]; then
-    mkdir -p $MOUNTPOINT 
+    mkdir -p "$MOUNTPOINT"
 fi
-mount -w -o umask=000,nosuid,nodev,noexec $DEVICE $MOUNTPOINT
+mount -w -o umask=000,nosuid,nodev,noexec "$DEVICE" "$MOUNTPOINT"

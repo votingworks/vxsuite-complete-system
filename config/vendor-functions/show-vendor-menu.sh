@@ -60,7 +60,7 @@ while true; do
   fi
 
   if [[ "${VX_MACHINE_TYPE}" = "admin" || "${VX_MACHINE_TYPE}" = "central-scan" ]]; then
-    NETWORK_STATE=$(cat ${VX_CONFIG_ROOT}/local-ethernet-state 2>/dev/null || echo disable)
+    NETWORK_STATE=$(cat "${VX_CONFIG_ROOT}/local-ethernet-state" 2>/dev/null || echo disable)
     if [[ "${NETWORK_STATE}" = "enable" ]]; then
       echo -e "Local Network State: \e[32mEnabled\e[0m"
     else
@@ -266,10 +266,10 @@ while true; do
 
     toggle-local-network-state)
       if [[ "${NETWORK_STATE}" = "disable" ]]; then
-        sudo ${VX_FUNCTIONS_ROOT}/manage-local-ethernet.sh enable
+        sudo "${VX_FUNCTIONS_ROOT}/manage-local-ethernet.sh" enable
         prompt-to-restart
       elif [[ "${NETWORK_STATE}" = "enable" ]]; then
-        sudo ${VX_FUNCTIONS_ROOT}/manage-local-ethernet.sh disable
+        sudo "${VX_FUNCTIONS_ROOT}/manage-local-ethernet.sh" disable
         prompt-to-restart
       else
 	echo

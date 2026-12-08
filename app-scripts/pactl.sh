@@ -19,6 +19,6 @@ else
   user=$( whoami )
 fi
 
-userid=$( id -u ${user} )
+userid=$( id -u "${user}" )
 
-sudo -u $user XDG_RUNTIME_DIR=/run/user/${userid} pactl "$@"
+sudo -u "$user" XDG_RUNTIME_DIR="/run/user/${userid}" pactl "$@"

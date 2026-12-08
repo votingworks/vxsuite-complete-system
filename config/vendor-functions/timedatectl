@@ -15,7 +15,7 @@ trap '' SIGINT SIGTSTP SIGQUIT
 ORIGINAL_TIMEDATECTL=/usr/bin/timedatectl
 TIMEZONE_DIRECTORY=/usr/share/zoneinfo
 
-LOCALTIME_SYMLINK=`readlink /etc/localtime`
+LOCALTIME_SYMLINK=$(readlink /etc/localtime)
 
 # override only if /etc/localtime is symlinked outside of /usr/share (default)
 # and if we're setting the timezone

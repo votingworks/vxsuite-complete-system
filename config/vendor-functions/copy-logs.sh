@@ -15,12 +15,12 @@ then
 fi
 
 # mount if needed
-MOUNTPOINT=$( lsblk -n ${DEVICES} | awk '{ print $7 }' )
+MOUNTPOINT=$( lsblk -n "${DEVICES}" | awk '{ print $7 }' )
 if [ -z "$MOUNTPOINT" ]
 then
     echo "USB drive not mounted, mounting now..."
     MOUNTPOINT="/media/vx/usb-drive"
-    sudo /vx/code/app-scripts/mount-usb.sh $DEVICES
+    sudo /vx/code/app-scripts/mount-usb.sh "$DEVICES"
 fi
 
 # create a directory
