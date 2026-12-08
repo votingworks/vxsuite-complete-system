@@ -25,7 +25,7 @@ fi
 DEVICE=$( readlink -f "${USB_PARTITIONS[0]}" )
 
 # mount if needed
-MOUNTPOINT=$( lsblk -n "${DEVICE}" | awk '{ print $7 }' )
+MOUNTPOINT=$( lsblk -n -o MOUNTPOINT "${DEVICE}" )
 if [ -z "$MOUNTPOINT" ]
 then
     echo "USB drive not mounted, mounting now..."
