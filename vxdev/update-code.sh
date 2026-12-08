@@ -13,13 +13,13 @@ complete_system_dir="${local_user_home_dir}/code/vxsuite-complete-system"
 vxsuite_dir="${local_user_home_dir}/code/vxsuite"
 build_system_dir="${local_user_home_dir}/code/vxsuite-build-system"
 
-pushd "${build_system_dir}"
+pushd "${build_system_dir}" || exit 1
 git checkout main > /dev/null 2>&1
 git pull > /dev/null 2>&1
 git fetch --tags > /dev/null 2>&1
 sudo git clean -dfx > /dev/null 2>&1
 LATEST_STABLE=$( git describe --tags "$(git rev-list --tags --max-count=1)" )
-popd
+popd || exit 1
 
 CHOICES=('')
 echo "What code version would you like to update to?"
@@ -45,16 +45,16 @@ fi
 BRANCH=${CHOICES[$CHOICE_INDEX]}
 
 if [[ $BRANCH == 'latest' ]]; then
-	for dir in ${complete_system_dir} ${vxsuite_dir} ${kiosk_browser_dir}
+	for dir in "${complete_system_dir}" "${vxsuite_dir}" "${kiosk_browser_dir}"
 	do
-	  pushd "${dir}"
+	  pushd "${dir}" || exit 1
 	  sudo git clean -dfx
  	  git checkout main
 	  git pull
-	  popd
+	  popd || exit 1
         done
 elif [[ $BRANCH == 'stable' ]]; then
-	pushd "${build_system_dir}"
+	pushd "${build_system_dir}" || exit 1
         sudo git clean -dfx
 	git checkout "${LATEST_STABLE}"
 	main_yaml="inventories/stable/group_vars/all/main.yaml"
@@ -63,19 +63,19 @@ elif [[ $BRANCH == 'stable' ]]; then
 	do
           version=$(yq -r ".repos.\"${repo}\".version" "${main_yaml}")
 	  echo "Repo: $repo --> Version: $version"
-          pushd "${code_dir}/${repo}"
+          pushd "${code_dir}/${repo}" || exit 1
           sudo git clean -dfx
           git checkout main
           git pull
           git checkout "${version}"
-	  popd
+	  popd || exit 1
 	done
-	popd
+	popd || exit 1
 elif [[ $BRANCH == 'custom' ]]; then
 	for repo in vxsuite vxsuite-complete-system kiosk-browser
 	do
 	  read -r -p "Enter the ${repo} branch name: " BRANCH_NAME
-	  pushd "${code_dir}/${repo}"
+	  pushd "${code_dir}/${repo}" || exit 1
 	  sudo git clean -dfx
 	  git checkout main
 	  git pull
@@ -84,7 +84,7 @@ elif [[ $BRANCH == 'custom' ]]; then
 	    read -r -p "Invalid Branch Name. Try again: " BRANCH_NAME
 	  done
 	  git checkout "$BRANCH_NAME"
-	  popd
+	  popd || exit 1
 	done
 fi
 
@@ -114,7 +114,7 @@ then
 fi
 
 echo "$APP_TYPE"
-pushd "${build_system_dir}"
+pushd "${build_system_dir}" || exit 1
 if [[ $APP_TYPE == 'VxAdmin' ]] || [[ $APP_TYPE == 'VxAdminCentralScan' ]]; then
 	cp /vx/config/.env.local "${vxsuite_dir}/apps/admin/frontend/.env.local"
 	cp /vx/config/.env.local "${vxsuite_dir}/apps/admin/backend/.env.local"
@@ -140,13 +140,13 @@ if [[ $APP_TYPE == 'VxMarkScan' ]]; then
 	./scripts/tb-build.sh mark-scan
 	for vx_daemon in controller pat
 	do
-	  pushd "${complete_system_dir}"
+	  pushd "${complete_system_dir}" || exit 1
 	  sudo cp config/mark-scan-${vx_daemon}-daemon.service /etc/systemd/system/
 	  sudo cp run-scripts/run-mark-scan-${vx_daemon}-daemon.sh /vx/code/
 	  sudo chmod 644 /etc/systemd/system/mark-scan-${vx_daemon}-daemon.service
 	  sudo ln -sf /vx/code/run-mark-scan-${vx_daemon}-daemon.sh /vx/services/run-mark-scan-${vx_daemon}-daemon.sh
 	  sudo systemctl daemon-reload
-	  popd
+	  popd || exit 1
 	done
 fi
 if [[ $APP_TYPE == 'VxPrint' ]]; then
@@ -161,6 +161,6 @@ if [[ $APP_TYPE == 'VxScan' ]]; then
 	./scripts/tb-prepare-build.sh scan
 	./scripts/tb-build.sh scan
 fi
-popd
+popd || exit 1
 
 echo "Done! Closing in 3 seconds."
