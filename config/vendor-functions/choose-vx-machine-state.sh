@@ -17,6 +17,13 @@ if [[ -n "${CURRENT_STATE}" ]]; then
   echo "Current Machine State: ${CURRENT_STATE}"
 fi
 
+echo -e "\e[33mWarning: Changing the Machine State will reboot the machine and unconfigure VxAdmin, deleting the current election, any election in progress, and all of its results data.\e[0m"
+read -p "Continue? (y/n) " CONFIRM_UNCONFIGURE
+if [[ "${CONFIRM_UNCONFIGURE}" != "y" ]]; then
+  echo "Machine State not changed."
+  exit 1
+fi
+
 while true; do
   read -p "Enter Machine State (e.g. MI, or DEMO for test/demo machines; press enter for ${DEFAULT_STATE}): " MACHINE_STATE
   MACHINE_STATE=$(echo "${MACHINE_STATE:-${DEFAULT_STATE}}" | tr '[:lower:]' '[:upper:]')

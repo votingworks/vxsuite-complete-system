@@ -28,6 +28,11 @@ prompt-to-restart() {
   fi
 }
 
+prompt-force-restart() {
+  read -s -e -n 1 -p "Success! You must reboot for this change to take effect. Press any key to reboot. "
+  sudo /usr/sbin/reboot
+}
+
 while true; do
   source "${VX_FUNCTIONS_ROOT}/../read-vx-machine-config.sh"
   clear
@@ -252,8 +257,11 @@ while true; do
     ;;
     
     set-machine-state)
-      "${VX_FUNCTIONS_ROOT}/choose-vx-machine-state.sh"
-      prompt-to-restart
+      if "${VX_FUNCTIONS_ROOT}/choose-vx-machine-state.sh"; then
+        prompt-force-restart
+      else
+        read -s -n 1
+      fi
     ;;
 
     toggle-local-network-state)
