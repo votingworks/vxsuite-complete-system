@@ -40,7 +40,7 @@ sudo ${VX_FUNCTIONS_ROOT}/create-machine-cert.sh
 if [[ "${VX_MACHINE_TYPE}" = "admin" ]]; then
     echo
     echo -e "\e[1mStep 5: Set Machine State\e[0m"
-    ${VX_FUNCTIONS_ROOT}/choose-vx-machine-state.sh
+    ${VX_FUNCTIONS_ROOT}/choose-vx-machine-state.sh || true
 fi
 
 if [[ "${VX_MACHINE_TYPE}" = "admin" || "${VX_MACHINE_TYPE}" = "poll-book" ]]; then
