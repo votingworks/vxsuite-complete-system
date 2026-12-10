@@ -1,8 +1,5 @@
 #!/bin/bash
 
-APP_TYPE='VxMark'
-BRANCH='latest'
-
 echo "Welcome to VxDev, which app would you like to configure this machine for?"
 CHOICES=('')
 echo
@@ -28,7 +25,7 @@ echo "${#CHOICES[@]}. VxScan"
 CHOICES+=('VxScan')
 
 echo
-read -p "Select Application: " CHOICE_INDEX
+read -r -p "Select Application: " CHOICE_INDEX
 
 if [ "${CHOICE_INDEX}" -ge "${#CHOICES[@]}" ] || [ "${CHOICE_INDEX}" -lt 1 ]
 then
@@ -39,14 +36,15 @@ fi
 CHOICE=${CHOICES[$CHOICE_INDEX]}
 
 # Update Rust and Node to latest vxdev inventory versions
-cd /home/vx/code/vxsuite-build-system
+cd /home/vx/code/vxsuite-build-system || exit 1
 git checkout main > /dev/null 2>&1
 git pull > /dev/null
+# shellcheck source=/dev/null
 source .virtualenv/ansible/bin/activate
 ansible-playbook -i inventories/vxdev-latest playbooks/trusted_build/node.yaml
 ansible-playbook -i inventories/vxdev-latest playbooks/trusted_build/rust.yaml
 
-cd /vx/code/vxsuite-complete-system
+cd /vx/code/vxsuite-complete-system || exit 1
 
 # Update the configuration script and run it to fetch and apply any new updates to VxDev
 sudo cp vxdev/vxdev-configuration.sh /vx/scripts/.

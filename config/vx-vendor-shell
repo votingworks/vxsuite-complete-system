@@ -6,5 +6,3 @@ stty -isig
 export PATH=/vx/code/config/vendor-functions:${PATH}
 
 exec /vx/code/config/vendor-functions/show-vendor-menu.sh
-
-logout

@@ -11,14 +11,14 @@
 set -euo pipefail
 
 DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" >/dev/null 2>&1 && pwd )"
-local_user=`logname`
+local_user=$(logname)
 local_user_home_dir=$( getent passwd "${local_user}" | cut -d: -f6 )
 build_system_dir="${local_user_home_dir}/code/vxsuite-build-system"
 vxsuite_dir="${local_user_home_dir}/code/vxsuite"
 
 ALL_APPS=()
 
-for app in ${vxsuite_dir}/apps/*; do
+for app in "${vxsuite_dir}"/apps/*; do
   if [ -d "${app}" ]; then
     ALL_APPS+=("$(basename "${app}")")
   fi
@@ -37,10 +37,10 @@ if [ $# = 0 ]; then
 fi
 
 APP="$1"
-if [[ " ${ALL_APPS[@]} " =~ " ${APP} " ]]; then
+if [[ " ${ALL_APPS[*]} " == *" ${APP} "* ]]; then
   if [ ! -d "${vxsuite_dir}/build/${APP}" ]; then
     echo "⁉️ ${APP} is not yet built, building…"
-    pushd ${build_system_dir}
+    pushd "${build_system_dir}"
     "./scripts/tb-prepare-build.sh" "${APP}"
     "./scripts/tb-build.sh" "${APP}"
     popd
@@ -74,7 +74,7 @@ if [[ " ${ALL_APPS[@]} " =~ " ${APP} " ]]; then
 
     for vx_daemon in ${vx_daemons}
     do
-      sudo systemctl restart mark-scan-${vx_daemon}-daemon.service
+      sudo systemctl restart "mark-scan-${vx_daemon}-daemon.service"
     done
   fi
   export DISPLAY=${DISPLAY:-:0}

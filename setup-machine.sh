@@ -44,7 +44,7 @@ CHOICES+=('scan')
 MODEL_NAMES+=('VxScan')
 
 echo
-read -p "Select machine: " CHOICE_INDEX
+read -r -p "Select machine: " CHOICE_INDEX
 
 if [ "${CHOICE_INDEX}" -ge "${#CHOICES[@]}" ] || [ "${CHOICE_INDEX}" -lt 1 ]
 then
@@ -58,7 +58,7 @@ MODEL_NAME=${MODEL_NAMES[$CHOICE_INDEX]}
 echo "Excellent, let's set up ${CHOICE}."
 
 echo
-read -p "Is this image for QA, where you want sudo privileges, terminal access via TTY2, and the ability to record screengrabs? [y/N] " qa_image_flag
+read -r -p "Is this image for QA, where you want sudo privileges, terminal access via TTY2, and the ability to record screengrabs? [y/N] " qa_image_flag
 
 IS_RELEASE_IMAGE=0
 if [[ $qa_image_flag == 'y' || $qa_image_flag == 'Y' ]]; then
@@ -70,9 +70,9 @@ else
     IS_QA_IMAGE=0
     echo "Ok, creating a production image. No sudo privileges for anyone!"
     echo
-    read -p "Is this additionally an official release image? [y/N] " release_image_flag
+    read -r -p "Is this additionally an official release image? [y/N] " release_image_flag
     if [[ "${release_image_flag}" == 'y' || "${release_image_flag}" == 'Y' ]]; then
-        read -p "Are you sure? [y/N] " confirm_release_image_flag
+        read -r -p "Are you sure? [y/N] " confirm_release_image_flag
         if [[ "${confirm_release_image_flag}" == 'y' || "${confirm_release_image_flag}" == 'Y' ]]; then
             IS_RELEASE_IMAGE=1
             VERSION="$(< VERSION)"
@@ -86,9 +86,9 @@ else
     echo
     echo "Next, we need to set a password for the vx-vendor user."
     while true; do
-        read -s -p "Set vx-vendor password: " VENDOR_PASSWORD
+        read -r -s -p "Set vx-vendor password: " VENDOR_PASSWORD
         echo
-        read -s -p "Confirm vx-vendor password: " CONFIRM_PASSWORD
+        read -r -s -p "Confirm vx-vendor password: " CONFIRM_PASSWORD
         echo
         if [[ "${VENDOR_PASSWORD}" = "${CONFIRM_PASSWORD}" ]]
         then
@@ -182,7 +182,7 @@ fi
 
 echo "Setting up the code"
 pushd /home/vx/code/vxsuite
-sudo rsync -avz build/${CHOICE}/ /vx/code/
+sudo rsync -avz "build/${CHOICE}/" /vx/code/
 
 # temporary hack cause of precinct-scanner runtime issue
 #
@@ -195,7 +195,7 @@ popd
 
 # symlink the code and run-*.sh in /vx/services
 sudo ln -s /vx/code/vxsuite /vx/services/vxsuite
-sudo ln -s /vx/code/run-${CHOICE}.sh /vx/services/run-${CHOICE}.sh
+sudo ln -s "/vx/code/run-${CHOICE}.sh" "/vx/services/run-${CHOICE}.sh"
 
 # Copy and symlink Playwright Chromium to the path that Playwright will expect when run as
 # vx-services. The apps only launch Chromium headless, which Playwright runs from
@@ -302,10 +302,10 @@ sudo chmod -R go-rwX /var/vx/data
 for user in vx-ui vx-vendor
 do
   user_home_dir=$( getent passwd "${user}" | cut -d: -f6 )
-  sudo cp config/${user}-shell ${user_home_dir}/.
-  sudo chown ${user}:${user} ${user_home_dir}/${user}-shell
-  sudo chmod 700 ${user_home_dir}/${user}-shell
-  sudo chsh -s ${user_home_dir}/${user}-shell ${user}
+  sudo cp "config/${user}-shell" "${user_home_dir}/."
+  sudo chown "${user}:${user}" "${user_home_dir}/${user}-shell"
+  sudo chmod 700 "${user_home_dir}/${user}-shell"
+  sudo chsh -s "${user_home_dir}/${user}-shell" "${user}"
 done
 
 # Config is writable by the vx-vendor user and readable/executable by all vx-* users. Other users
@@ -399,10 +399,10 @@ if [[ "${CHOICE}" == "central-scan" ]]; then
 fi
 
 # set up the service for the selected machine type
-sudo cp config/${CHOICE}.service /etc/systemd/system/
-sudo chmod 644 /etc/systemd/system/${CHOICE}.service
-sudo systemctl enable ${CHOICE}.service
-sudo systemctl start ${CHOICE}.service
+sudo cp "config/${CHOICE}.service" /etc/systemd/system/
+sudo chmod 644 "/etc/systemd/system/${CHOICE}.service"
+sudo systemctl enable "${CHOICE}.service"
+sudo systemctl start "${CHOICE}.service"
 
 # print requires a barcode scanner daemon
 if [[ "${CHOICE}" == "print" ]]; then
@@ -428,12 +428,12 @@ if [[ "${CHOICE}" == "mark-scan" ]]; then
 
   for vx_daemon in ${vx_daemons}
   do
-    sudo cp config/mark-scan-${vx_daemon}-daemon.service /etc/systemd/system/
-    sudo cp run-scripts/run-mark-scan-${vx_daemon}-daemon.sh /vx/code/
-    sudo chmod 644 /etc/systemd/system/mark-scan-${vx_daemon}-daemon.service
-    sudo ln -s /vx/code/run-mark-scan-${vx_daemon}-daemon.sh /vx/services/run-mark-scan-${vx_daemon}-daemon.sh
-    sudo systemctl enable mark-scan-${vx_daemon}-daemon.service
-    sudo systemctl start mark-scan-${vx_daemon}-daemon.service
+    sudo cp "config/mark-scan-${vx_daemon}-daemon.service" /etc/systemd/system/
+    sudo cp "run-scripts/run-mark-scan-${vx_daemon}-daemon.sh" /vx/code/
+    sudo chmod 644 "/etc/systemd/system/mark-scan-${vx_daemon}-daemon.service"
+    sudo ln -s "/vx/code/run-mark-scan-${vx_daemon}-daemon.sh" "/vx/services/run-mark-scan-${vx_daemon}-daemon.sh"
+    sudo systemctl enable "mark-scan-${vx_daemon}-daemon.service"
+    sudo systemctl start "mark-scan-${vx_daemon}-daemon.service"
   done
 fi
 
@@ -447,7 +447,7 @@ echo "Successfully setup machine."
 USER=$(whoami)
 
 # set password for vx-vendor
-(echo $VENDOR_PASSWORD; echo $VENDOR_PASSWORD) | sudo passwd vx-vendor
+printf '%s\n' "$VENDOR_PASSWORD" "$VENDOR_PASSWORD" | sudo passwd vx-vendor
 
 # We need to schedule a reboot since the vx user will no longer have sudo privileges. 
 # One minute is the shortest option, and that's plenty of time for final steps.
@@ -455,7 +455,7 @@ sudo shutdown --no-wall -r +1
 
 # disable all passwords
 sudo passwd -l root
-sudo passwd -l ${USER}
+sudo passwd -l "${USER}"
 sudo passwd -l vx-ui
 sudo passwd -l vx-services
 
